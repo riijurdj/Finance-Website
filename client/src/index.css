@@ -1,0 +1,14 @@
+@import './styles/tokens.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  background-color: rgb(var(--color-bg-base));
+  color: rgb(var(--color-text-primary));
+}
+
+/* §2.2 — every numeric value in the app must use this so digits align and don't jitter */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

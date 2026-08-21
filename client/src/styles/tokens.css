@@ -1,0 +1,350 @@
+/* Design tokens — finance-dashboard/16_ui_ux_design_system.md is the source spec.
+   Every component reads these; nothing hardcodes a color/spacing/radius value. */
+
+:root {
+  /* Surface */
+  --color-bg-base: 245 245 247;
+  --color-bg-elevated: 255 255 255;
+  --color-text-primary: 29 29 31;
+  --color-text-secondary: 110 110 115;
+  --color-text-tertiary: 174 174 178;
+  --color-border-subtle: 0 0 0;
+  --color-border-subtle-a: 0.08;
+  --color-border-strong: 0 0 0;
+  --color-border-strong-a: 0.16;
+
+  /* Accent */
+  --color-accent: 10 108 255;
+  --color-accent-pressed: 8 87 214;
+  --color-accent-subtle-bg: 10 108 255;
+  --color-accent-subtle-bg-a: 0.1;
+
+  /* Financial semantics */
+  --color-positive: 26 163 98;
+  --color-positive-bg: 26 163 98;
+  --color-positive-bg-a: 0.1;
+  --color-negative: 229 72 77;
+  --color-negative-bg: 229 72 77;
+  --color-negative-bg-a: 0.1;
+  --color-warning: 199 116 0;
+  --color-warning-bg: 199 116 0;
+  --color-warning-bg-a: 0.1;
+
+  /* Glass material (light) */
+  --glass-bg: 255 255 255;
+  --glass-ultrathin-a: 0.55;
+  --glass-thin-a: 0.65;
+  --glass-regular-a: 0.72;
+  --glass-thick-a: 0.82;
+  --glass-highlight-a: 0.5;
+
+  /* Categorical chart palette (allocation pie slices) — extension of the accent
+     hue family per §11, distinct from the red/green P&L semantic scale. */
+  --chart-cat-1: 10 108 255;
+  --chart-cat-2: 94 66 233;
+  --chart-cat-3: 6 182 212;
+  --chart-cat-4: 236 72 153;
+  --chart-cat-5: 245 158 11;
+  --chart-cat-6: 34 197 94;
+  --chart-cat-7: 139 92 246;
+  --chart-cat-8: 148 163 184;
+
+  /* Motion */
+  --duration-instant: 100ms;
+  --duration-fast: 180ms;
+  --duration-standard: 250ms;
+  --duration-slow: 400ms;
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-decelerate: cubic-bezier(0, 0, 0.2, 1);
+  --ease-accelerate: cubic-bezier(0.4, 0, 1, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+:root.dark {
+  --color-bg-base: 0 0 0;
+  --color-bg-elevated: 28 28 30;
+  --color-text-primary: 245 245 247;
+  --color-text-secondary: 152 152 157;
+  --color-text-tertiary: 99 99 102;
+  --color-border-subtle: 255 255 255;
+  --color-border-subtle-a: 0.1;
+  --color-border-strong: 255 255 255;
+  --color-border-strong-a: 0.2;
+
+  --color-accent: 59 157 255;
+  --color-accent-pressed: 94 174 255;
+  --color-accent-subtle-bg: 59 157 255;
+  --color-accent-subtle-bg-a: 0.16;
+
+  --color-positive: 48 211 116;
+  --color-positive-bg: 48 211 116;
+  --color-positive-bg-a: 0.14;
+  --color-negative: 255 99 105;
+  --color-negative-bg: 255 99 105;
+  --color-negative-bg-a: 0.14;
+  --color-warning: 255 170 51;
+  --color-warning-bg: 255 170 51;
+  --color-warning-bg-a: 0.14;
+
+  --glass-bg: 28 28 30;
+  --glass-highlight-a: 0.12;
+}
+
+/* Blue 3D-glass theme — opt-in scope for specific in-app pages (Dashboard,
+   Portfolio, Expenses, Settings as of 2026-08-18), applied via a
+   `.theme-blue-glass` wrapper class around a page's own content, same
+   pattern as `authTheme.css`'s `.auth-theme` scope for Landing/Login/
+   Register. Deliberately overrides ONLY bg/accent/glass tokens — text and
+   border tokens are neutral white/black-with-alpha already and read fine
+   against either palette, so they're left alone. Inert everywhere else:
+   every var here is undefined outside this class, so `.glass-hero` has no
+   effect on any page that doesn't opt in. */
+.theme-blue-glass {
+  --color-bg-base: 244 248 255;
+  --color-bg-elevated: 255 255 255;
+  --color-accent: 0 119 182;
+  --color-accent-pressed: 0 95 146;
+  --color-accent-subtle-bg: 0 119 182;
+  --color-accent-subtle-bg-a: 0.1;
+  --color-accent-2: 217 119 6;
+  --glass-bg: 255 255 255;
+  --glow-color: 0 119 182;
+  --glow-a: 0.35;
+  --glow-blur: 12px;
+  --glow-spread: 0px;
+  --glass-hero-a: 0.18;
+  --chart-cat-1: 0 119 182;
+  --chart-cat-3: 6 182 212;
+  --chart-cat-5: 217 119 6;
+  /* Regular/thin/thick tiers otherwise inherit the plain black-at-8% border
+     from :root — nearly invisible against this scope's own near-black dark
+     bg (see the dark block below) and, even in light mode, reads as
+     under-themed sitting next to a hero card's colored glow. Tinting it
+     toward the accent gives every card in scope a consistent on-brand edge
+     without promoting them to the hero treatment. */
+  --color-border-subtle: 0 119 182;
+  --color-border-subtle-a: 0.16;
+}
+
+:root.dark .theme-blue-glass {
+  --color-bg-base: 2 8 20;
+  --color-bg-elevated: 8 16 32;
+  --color-accent: 56 189 248;
+  --color-accent-pressed: 125 211 252;
+  --color-accent-subtle-bg: 56 189 248;
+  --color-accent-subtle-bg-a: 0.16;
+  --color-accent-2: 255 176 32;
+  --glass-bg: 8 16 32;
+  --glow-color: 56 189 248;
+  --glow-a: 0.5;
+  --glow-blur: 18px;
+  --glow-spread: 2px;
+  --glass-hero-a: 0.1;
+  --chart-cat-1: 56 189 248;
+  --chart-cat-3: 6 182 212;
+  --chart-cat-5: 255 176 32;
+  --color-border-subtle: 56 189 248;
+  --color-border-subtle-a: 0.22;
+}
+
+/* "Tilt card" — the pointer-tilt supporting effect from Updated Design.md's
+   "3D Glass Card Behavior" (±4° X/Y rotation + a highlight that tracks
+   pointer position), wired onto every `hero`-tier Card via usePointerTilt()
+   in Card.jsx. Same mechanic as authTheme.css's `.auth-tilt-card`, made
+   generic/reusable here rather than duplicated, since it now applies to
+   every hero card across Dashboard/Portfolio/Expenses, not just Landing's
+   single hero card. */
+.glass-tilt-card {
+  position: relative;
+  /* Without this, Safari re-clips the backdrop-filter blur to the box's
+     border-radius incorrectly while `transform` is actively changing (every
+     pointermove), so a hairline square corner briefly peeks out past the
+     rounded corner on hover — a real bug, reported live on every hero card.
+     Forcing an explicit clip keeps the rounded corner honest regardless of
+     the live rotateX/rotateY transform. `overflow: hidden` alone is not
+     reliable in Safari for this exact backdrop-filter+border-radius+transform
+     combination (a documented WebKit quirk) — the mask-image forces Safari
+     onto its mask-based clipping path, which does respect the radius
+     correctly even mid-transform. Both are kept; Chromium/Firefox only need
+     the overflow, Safari needs the mask on top of it. */
+  overflow: hidden;
+  -webkit-mask-image: -webkit-radial-gradient(white, black);
+  mask-image: radial-gradient(white, black);
+  transform-style: preserve-3d;
+  transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
+  will-change: transform;
+}
+.glass-tilt-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--tilt-highlight-x, 50%) var(--tilt-highlight-y, 50%),
+    rgb(var(--glow-color, 255 255 255) / 0.18),
+    transparent 45%
+  );
+}
+@media (prefers-reduced-motion: reduce) {
+  .glass-tilt-card { transition: none; }
+}
+
+/* "Hero" tier — translucent + glow-bordered, for summary cards (Net Worth,
+   Health Score, Financial Brief) per the intensity-calibration principle:
+   full treatment on hero surfaces, the existing (more opaque) glass-thick/
+   glass-regular tiers stay in place for dense data containers so numbers
+   keep maximum legibility. Only meaningful inside .theme-blue-glass. */
+.glass-hero {
+  background: rgb(var(--glass-bg) / var(--glass-hero-a));
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid rgb(var(--glow-color) / var(--glow-a));
+  box-shadow:
+    0 0 var(--glow-blur) var(--glow-spread) rgb(var(--glow-color) / 0.25),
+    inset 0 1px 0 rgb(255 255 255 / var(--glass-highlight-a)),
+    0 8px 24px rgb(0 0 0 / 0.1);
+}
+
+/* Glass material utilities — §3.2. Reduced ~30% on mobile via the media query below (§8.3). */
+.glass-ultrathin,
+.glass-thin,
+.glass-regular,
+.glass-thick {
+  border: 1px solid rgb(var(--color-border-subtle) / var(--color-border-subtle-a));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / var(--glass-highlight-a)),
+    0 8px 24px rgb(0 0 0 / 0.08);
+}
+.glass-ultrathin {
+  background: rgb(var(--glass-bg) / var(--glass-ultrathin-a));
+  backdrop-filter: blur(8px) saturate(140%);
+  -webkit-backdrop-filter: blur(8px) saturate(140%);
+}
+.glass-thin {
+  background: rgb(var(--glass-bg) / var(--glass-thin-a));
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+}
+.glass-regular {
+  background: rgb(var(--glass-bg) / var(--glass-regular-a));
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+}
+.glass-thick {
+  background: rgb(var(--glass-bg) / var(--glass-thick-a));
+  backdrop-filter: blur(36px) saturate(140%);
+  -webkit-backdrop-filter: blur(36px) saturate(140%);
+}
+
+@media (max-width: 767px) {
+  .glass-ultrathin { backdrop-filter: blur(6px) saturate(140%); -webkit-backdrop-filter: blur(6px) saturate(140%); }
+  .glass-thin { backdrop-filter: blur(11px) saturate(140%); -webkit-backdrop-filter: blur(11px) saturate(140%); }
+  .glass-regular { backdrop-filter: blur(17px) saturate(140%); -webkit-backdrop-filter: blur(17px) saturate(140%); }
+  .glass-thick { backdrop-filter: blur(25px) saturate(140%); -webkit-backdrop-filter: blur(25px) saturate(140%); }
+}
+
+/* Reduced transparency fallback — §3.5. Toggled via a `reduce-transparency` class on <html>. */
+.reduce-transparency .glass-ultrathin,
+.reduce-transparency .glass-thin,
+.reduce-transparency .glass-regular,
+.reduce-transparency .glass-thick {
+  background: rgb(var(--color-bg-elevated));
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-color: rgb(var(--color-border-strong) / var(--color-border-strong-a));
+}
+
+/* "Glow border" — the hero-tier border/shadow treatment WITHOUT the pointer-
+   tilt mechanic, for persistent chrome (Sidebar, mobile top/tab bars) and
+   dense functional bars (ExpenseFilterBar) that the cursor sits over
+   constantly — a ±4° tilt reacting to every hover there would jitter
+   distractingly rather than read as deliberate the way it does on a card
+   the pointer passes over briefly. MUST come after the `.glass-ultrathin/
+   -thin/-regular/-thick` block above: that block also sets `border`/
+   `box-shadow` at equal (single-class) specificity, so whichever rule is
+   declared later in the file wins the cascade — declaring this one earlier
+   silently no-opped every `glass-glow` usage (Sidebar, mobile bars, the
+   Expenses search bar), a real bug caught live when the search bar still
+   looked flat next to freshly-glowing hero cards. Layer this on top of any
+   glass-* tier's own background/blur. */
+.glass-glow {
+  border: 1px solid rgb(var(--glow-color, var(--color-border-subtle)) / var(--glow-a, var(--color-border-subtle-a)));
+  box-shadow:
+    0 0 var(--glow-blur, 0px) var(--glow-spread, 0px) rgb(var(--glow-color, 0 0 0) / 0.2),
+    inset 0 1px 0 rgb(255 255 255 / var(--glass-highlight-a)),
+    0 8px 24px rgb(0 0 0 / 0.08);
+}
+
+/* "Glow pulse" — a slow breathing glow-shadow, layered on top of `.glass-glow`.
+   Mirrors chatWidget.css's `chat-breathe-shadow`/`chat-bubble-trigger` exactly
+   (same duration, same intensity swing) so the FAB reads as the ChatWidget
+   orb's deliberate mirror-image pair rather than a plain button sitting next
+   to an animated one. Generic here (not chat-widget-scoped) since the FAB
+   lives outside `.chat-widget`. The site-wide reduced-motion block at the
+   bottom of this file already collapses this to a single frame. */
+@keyframes glow-breathe {
+  0%, 100% { box-shadow: 0 0 var(--glow-blur, 0px) var(--glow-spread, 0px) rgb(var(--glow-color, 0 0 0) / 0.3), inset 0 1px 0 rgb(255 255 255 / var(--glass-highlight-a)), 0 8px 24px rgb(0 0 0 / 0.08); }
+  50% { box-shadow: 0 0 calc(var(--glow-blur, 0px) * 1.6) var(--glow-spread, 0px) rgb(var(--glow-color, 0 0 0) / 0.45), inset 0 1px 0 rgb(255 255 255 / var(--glass-highlight-a)), 0 8px 24px rgb(0 0 0 / 0.08); }
+}
+.glass-glow-pulse {
+  animation: glow-breathe 3.6s ease-in-out infinite;
+}
+
+/* Modal/sheet entrance (§5) — scale+translate in, decelerate easing */
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(8px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.animate-modal-in {
+  animation: modal-in var(--duration-standard) var(--ease-decelerate);
+}
+
+/* Signal badge entrance (§5) — scale-in with the spring easing, once, on first render */
+@keyframes signal-badge-in {
+  from { opacity: 0.6; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+.animate-signal-in {
+  animation: signal-badge-in var(--duration-standard) var(--ease-spring);
+}
+
+/* Skeleton shimmer — the one *data-loading* animation allowed to loop
+   indefinitely (§5). The Landing page's gradient mesh below is the other,
+   separately-carved-out exception — a slow hero-only flourish, not a
+   loading state. */
+@keyframes shimmer {
+  0% { opacity: 0.6; }
+  50% { opacity: 1; }
+  100% { opacity: 0.6; }
+}
+.animate-shimmer {
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+
+/* Landing page hero background (§11 `/` spec) — very slow (20s+), transform-only
+   drift so three blurred blobs feel alive without ever drawing the eye away
+   from the CTA. Each blob gets its own duration/delay for organic movement. */
+@keyframes gradient-drift-a {
+  0%, 100% { transform: translate(-10%, -8%) scale(1); }
+  50% { transform: translate(8%, 10%) scale(1.15); }
+}
+@keyframes gradient-drift-b {
+  0%, 100% { transform: translate(10%, 6%) scale(1.1); }
+  50% { transform: translate(-8%, -10%) scale(1); }
+}
+@keyframes gradient-drift-c {
+  0%, 100% { transform: translate(-6%, 10%) scale(1); }
+  50% { transform: translate(10%, -6%) scale(1.1); }
+}
+.animate-gradient-a { animation: gradient-drift-a 26s ease-in-out infinite; }
+.animate-gradient-b { animation: gradient-drift-b 32s ease-in-out infinite; }
+.animate-gradient-c { animation: gradient-drift-c 24s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

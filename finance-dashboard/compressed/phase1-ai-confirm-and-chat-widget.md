@@ -1,0 +1,7 @@
+# compressed/phase1-ai-confirm-and-chat-widget.md
+Routes: none new — reuses POST /ai/chat, POST /ai/actions/:id/confirm, PUT /settings/profile{aiAutoConfirm:boolean}
+Models: User.aiAutoConfirm (Boolean, default false)
+Pattern reference: action.service.js's own propose()/confirm() (auto-confirm is propose() calling its own confirm() internally, same audit trail); AIAdvisor.jsx's chat/ActionConfirmCard reuse pattern (widget is a second, independent consumer of the same infra)
+Feature flags: none (core feature) — governed by ai_actions_enabled (existing kill-switch, unchanged) since confirm() already checks it
+Frontend: client/src/components/chat/{ChatWidget,ChatPanel,HudOrb}.jsx (mounted once in AppLayout.jsx, persists across routes); client/src/hooks/{useSpeechRecognition,useVoiceLevel,useSpeechSynthesis}.js (Web Speech + Web Audio APIs, all feature-detected with graceful fallback); client/src/utils/chatSound.js (Web Audio oscillator chimes, no assets); client/src/styles/chatWidget.css (new `.chat-widget`-scoped token set, NOT merged into tokens.css — Phase 2 owns the site-wide migration)
+Gotcha: chat widget's conversation is its OWN thread, deliberately not shared with /ai-advisor's state — a conscious scope-limiting decision, not an oversight; TTS defaults OFF (localStorage `chatWidgetTtsEnabled`); voice input/output never live-tested with real audio (browser-automation environment has no mic)

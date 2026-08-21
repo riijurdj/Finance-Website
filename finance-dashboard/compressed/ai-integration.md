@@ -1,0 +1,10 @@
+# compressed/ai-integration.md
+Routes: POST /api/v1/ai/{portfolio-analysis,expense-suggestions,chat,categorize-expense}, GET /api/v1/ai/financial-brief — all auth-scoped
+Models: AIUsage{userId,date,count} (unique idx), AIInsightCache{userId,date,insights:Mixed,generatedAt} (unique idx) — insights holds the Financial Brief object shape (Sprint 6, was a typed array)
+Pattern reference: ai.service.js DI (auth.service.js); gemini.strategy.js/hybrid.strategy.js in strategies/categorization/ (default 'hybrid')
+Adapter: gemini.adapter.js wraps @google/genai, model=GEMINI_MODEL const ('gemini-flash-latest')
+Quota: 30/day/user via aiUsage.service.js, IST-keyed (utils/dateKey.js). Gemini outages → ServiceUnavailableError (503), never raw upstream text — see ai.service.js #callGemini()
+Anonymization (non-negotiable): portfolio→{totalHoldings,sectors:%,overallReturn:%,riskAppetite,holdingPeriodAvg}; expense→{monthlyAvgByCategory,totalMonthlyIncome(rounded1000),savingsRate}; financial-brief→{healthScore,healthScoreExplanation,netWorthChangePct,savingsRatePct,savingsRateDelta,topSpendingChanges:[{category,delta,deltaPct}],goalsOnTrack,goalsTotal,recurringExpenseCount} — never ticker/qty/price/name/email/userId/merchant text
+Sprint 6: getFinancialBrief(userId) replaces getDailyInsights — pulls Sprint 5's analyticsService (getHealthScore/getNetWorthChange/getSpendingBreakdown) + goalService.getGoals via analyzeGoals(), cached once/IST-day in AIInsightCache, Gemini only supplies greeting + up to FINANCIAL_BRIEF_HIGHLIGHTS_COUNT(3) highlight{tone,title,body}. chatWithAdvisor's system instruction also now pulls health score + sub-scores + savings trend from analyticsService instead of raw portfolio/dashboard aggregation.
+Frontend: hooks/useAI.js (all mutations except useFinancialBrief, button-triggered, quota costs money); surfaces: dashboard/FinancialBriefCard (was AIInsightsPanel, deleted Sprint 6), portfolio/PortfolioAnalysisPanel, expenses/ExpenseAISuggestions, pages/AIAdvisor (chat, suggested prompts now analytics-backed)
+Gotcha: history.*.text validator cap is 2000 not 500 — AI's own replies exceed 500 chars when echoed back as history

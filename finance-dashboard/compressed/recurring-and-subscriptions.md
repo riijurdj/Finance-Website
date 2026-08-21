@@ -1,0 +1,11 @@
+# compressed/recurring-and-subscriptions.md
+Routes: GET/POST/PUT/DELETE /api/v1/recurring, /api/v1/subscriptions; POST .../suggestions/keep, .../suggestions/ignore; GET /recurring/dismissed/count, POST /recurring/dismissed/restore (shared store, mounted once) — all auth-scoped
+Model: RecurringItem (userId, name, category, amount, cadence, nextDate, account, isSubscription:required, active, source: detected/manual, normalizedMerchant) — one shared collection for both pages via the boolean flag, not two collections
+Model: DismissedRecurringPattern (userId, patternKey=`${normalizedMerchant}|${cadence}`, unique compound index)
+Detection engine: server/analytics/recurringDetector.js (separate from the older recurringExpenseDetector.js used by Financial Brief) — normalizeMerchant, classifyCadence (weekly/biweekly/monthly/quarterly/annual windows), computeAmountVariationPct, computeConfidence (high/likely), subscription/bill hint word lists. Hinted merchants need only 2 occurrences; unhinted need 3+ occurrences, ≤3% variation, monthly+ cadence only (never auto-suggests weekly grocery runs)
+Pattern reference: recurringItem.service.js mirrors account.service.js's layered CRUD; signal.service.js's exported-pure-functions pattern; recurringItem.controller.js's makeRecurringItemController(isSubscription) factory shared by both route files
+Suggestions are never persisted server-side — recomputed fresh on every GET; client round-trips the full suggestion payload back on Keep
+Dashboard: dashboard.service.js's comingUp field (top 5 active items with a future nextDate, soonest first) — client/src/components/dashboard/ComingUpWidget.jsx
+Frontend: client/src/components/recurring/{RecurringItemsPage,SuggestionCard,ConfirmedItemCard,AddRecurringItemModal}.jsx shared by pages/Recurring.jsx and pages/Subscriptions.jsx (isSubscription prop selects hook/copy, both mutation hooks always called unconditionally then ternary-selected — rules-of-hooks safe)
+Settings: SettingsData.jsx "Ignored suggestions" card (useDismissedCount + useRestoreIgnoredSuggestions)
+Cascade: settings.service.js's deleteAccount/exportData extended for RecurringItem (split into recurring/subscriptions by isSubscription) + DismissedRecurringPattern (delete-only, not exported — internal app state)

@@ -1,0 +1,129 @@
+/* Self-hosted (no external CDN request), only the 3 weights Updated Design.md
+   actually specifies (Hero 700, Body 400, UI Labels 500) — loaded only when
+   Landing/Login/Register are visited, since this file is imported from those
+   route components, which are already React.lazy-code-split. */
+@import '@fontsource/exo-2/400.css';
+@import '@fontsource/exo-2/500.css';
+@import '@fontsource/exo-2/700.css';
+
+/* "Futuristic UI Glassmorphism" theme — scoped to Landing (`/`), Login, and
+   Register only, per Updated Design.md at the repo root. Self-contained,
+   exactly like the chat widget's own scoped stylesheet — the rest of the
+   app is UNCHANGED and keeps reading tokens.css as before. Every value here
+   traces back to Updated Design.md's own spec; dark values are copied
+   directly, light values are a symmetric derivation (a glow that reads as
+   luminous bloom on near-black reads as a garish highlighter on white, so
+   light mode uses a crisp border + soft shadow instead of a blur-halo —
+   same intent, different technique, not a literal color inversion). */
+
+.auth-theme {
+  --auth-bg: 244 248 255;
+  --auth-bg-elevated: 255 255 255;
+  --auth-glass-a: 0.7;
+  --auth-hero-glass-a: 0.1;
+  --auth-text: 29 29 31;
+  --auth-text-secondary: 110 110 115;
+  --auth-accent: 0 119 182;
+  --auth-accent-2: 217 119 6;
+  --auth-glow-a: 0.35;
+  --auth-glow-blur: 12px;
+  --auth-glow-spread: 0px;
+  --auth-shadow-a: 0.18;
+  font-family: "Exo 2", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+:root.dark .auth-theme {
+  --auth-bg: 2 8 20;
+  --auth-bg-elevated: 8 16 32;
+  --auth-glass-a: 0.05;
+  --auth-hero-glass-a: 0.1;
+  --auth-text: 255 255 255;
+  --auth-text-secondary: 148 176 210;
+  --auth-accent: 56 189 248;
+  --auth-accent-2: 255 176 32;
+  --auth-glow-a: 0.5;
+  --auth-glow-blur: 18px;
+  --auth-glow-spread: 2px;
+  --auth-shadow-a: 0.35;
+}
+
+.auth-glass {
+  background: rgb(var(--auth-bg-elevated) / var(--auth-glass-a));
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid rgb(var(--auth-accent) / var(--auth-glow-a));
+  box-shadow:
+    0 0 var(--auth-glow-blur) var(--auth-glow-spread) rgb(var(--auth-accent) / var(--auth-shadow-a)),
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    0 8px 32px rgb(0 0 0 / 0.18);
+}
+
+/* Landing hero card ONLY — a lighter-weight, more see-through variant of
+   .auth-glass so the WebGL scene behind it (LandingScene.jsx) actually
+   reads through the panel instead of being fully frosted away. Deliberately
+   a SEPARATE class, not a change to .auth-glass itself, so Login/Register
+   (which use .auth-glass) are completely unaffected — locked per the
+   user's own instruction. */
+.auth-glass-hero {
+  background: rgb(var(--auth-bg-elevated) / var(--auth-hero-glass-a));
+  backdrop-filter: blur(8px) saturate(140%);
+  -webkit-backdrop-filter: blur(8px) saturate(140%);
+  border: 1px solid rgb(var(--auth-accent) / var(--auth-glow-a));
+  box-shadow:
+    0 0 var(--auth-glow-blur) var(--auth-glow-spread) rgb(var(--auth-accent) / var(--auth-shadow-a)),
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    0 8px 32px rgb(0 0 0 / 0.1);
+}
+
+.auth-glow-btn {
+  box-shadow: 0 0 var(--auth-glow-blur) var(--auth-glow-spread) rgb(var(--auth-accent) / var(--auth-shadow-a));
+}
+
+/* 3D Glass Card Behavior (Updated Design.md) — CSS transform is the spec's
+   own explicitly-allowed "supporting effect" for card-level tilt, layered
+   on top of the genuine WebGL scene behind it (LandingScene.jsx). The
+   transition provides the spring-back on pointer-leave; usePointerTilt.js
+   sets the transform + highlight position directly via refs, not React
+   state, so this never re-renders per pointer move. */
+.auth-tilt-card {
+  position: relative;
+  /* See the matching comment on `.glass-tilt-card` in tokens.css — same
+     Safari backdrop-filter+border-radius+transform clipping bug, same fix. */
+  overflow: hidden;
+  -webkit-mask-image: -webkit-radial-gradient(white, black);
+  mask-image: radial-gradient(white, black);
+  transform-style: preserve-3d;
+  transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
+  will-change: transform;
+}
+.auth-tilt-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--tilt-highlight-x, 50%) var(--tilt-highlight-y, 50%),
+    rgb(255 255 255 / 0.14),
+    transparent 45%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-tilt-card { transition: none; }
+}
+
+@keyframes auth-fade-in-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.auth-fade-in {
+  animation: auth-fade-in-up 540ms cubic-bezier(0, 0, 0.2, 1);
+}
+.auth-fade-in-delayed {
+  animation: auth-fade-in-up 540ms cubic-bezier(0, 0, 0.2, 1) 120ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-fade-in, .auth-fade-in-delayed { animation: none; }
+}

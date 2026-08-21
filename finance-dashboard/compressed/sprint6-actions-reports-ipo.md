@@ -1,0 +1,10 @@
+# compressed/sprint6-actions-reports-ipo.md
+Routes: POST /ai/actions/propose{actionType:'add_transaction'}; GET /dashboard/export?format=xlsx|pdf; POST /ai/stock-analysis/:ticker; GET /ipo/upcoming?window=1m|3m|6m|1y, GET /ipo/search?q=, GET+POST /ipo/watch, DELETE /ipo/watch/:id — all auth-scoped
+Models: Watchlist.stocks[].alertSentAt (dedupe flag, resets on threshold change); IPOWatch{userId,symbol,name,expectedDate,priceRange,status,source:'manual'|'auto',reminderSentAt}; IpoCalendarCache{ipos:Mixed[],fetchedAt} (single-doc, 12h TTL, unscoped shared cache — mirrors AmfiNavCache)
+Pattern reference: action.service.js's propose/confirm/undo dispatch tables (add_transaction slots in); watchlist.repository.js's findAllWithPendingAlerts/AmfiNavCache's shared-cache pattern (ipoCalendarCache.repository.js); email.service.js's graceful-degradation sendXAlertEmail pattern (sendStockAlertEmail, sendIpoReminderEmail)
+Feature flags: ipo_tracker_enabled (fail-closed default false, same posture as csv_transaction_import_enabled — needs Admin panel toggle)
+Jobs: stockAlert.job.js (every 30min, weekdays 09:00-16:00 IST — checks Watchlist alertAbove/alertBelow, emails once via alertSentAt dedupe); ipoReminder.job.js (daily 07:00 IST — emails once per IPOWatch when expectedDate is within IPO_REMINDER_LEAD_DAYS=3)
+Adapter: finnhub.adapter.js getIpoCalendar(from,to) — free /calendar/ipo endpoint, no scraping, FINNHUB_API_KEY from Sprint 5
+AI: analyzeStock(userId,ticker) narrates signal.service.js's RSI/MACD/MA + stock.service.js's getFundamentals via the Sprint 5 multi-provider #callAI — never computes numbers itself, counts against 30/day quota
+Frontend: pages/IpoTracker.jsx (window chips + tracked list), components/ipo/AddIpoModal.jsx (dynamic search-pick, never free text), components/portfolio/StockAnalysisPanel.jsx (on StockDetail.jsx), Dashboard.jsx export buttons (authenticated blob-fetch, same pattern as documents.api.js)
+Gotcha: AuditLog.model.js's actionType enum now derives from ACTION_TYPES directly (was a separately hand-maintained literal array) — closes a recurring "forgot to update the enum" class of bug for future action types

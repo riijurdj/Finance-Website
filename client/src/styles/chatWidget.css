@@ -1,0 +1,93 @@
+/* UI Overhaul Phase 1 — global voice/text chatbot widget.
+   Self-contained "blue 3D-glass HUD" token set, deliberately scoped to
+   `.chat-widget` rather than added to the site-wide tokens.css — the
+   full-site color migration is a separate, not-yet-started effort.
+   Dark values come straight from Updated Design.md; light values are a
+   symmetric derivation (crisp border + soft shadow instead of a blur-bloom
+   glow, per the plan's design-intent translation, not a literal inversion). */
+
+.chat-widget {
+  --chat-bg: 244 248 255;
+  --chat-bg-elevated: 255 255 255;
+  --chat-accent: 0 119 182;
+  --chat-accent-2: 217 119 6;
+  --chat-border-glow-a: 0.35;
+  --chat-glow-blur: 10px;
+  --chat-glow-spread: 0px;
+  --chat-text: 15 23 42;
+  --chat-text-secondary: 71 85 105;
+}
+
+:root.dark .chat-widget {
+  --chat-bg: 2 8 20;
+  --chat-bg-elevated: 8 16 32;
+  --chat-accent: 56 189 248;
+  --chat-accent-2: 255 176 32;
+  --chat-border-glow-a: 0.55;
+  --chat-glow-blur: 18px;
+  --chat-glow-spread: 2px;
+  --chat-text: 245 248 255;
+  --chat-text-secondary: 148 176 210;
+}
+
+.chat-widget-surface {
+  background: rgb(var(--chat-bg-elevated) / 0.92);
+  backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid rgb(var(--chat-accent) / var(--chat-border-glow-a));
+  box-shadow:
+    0 0 var(--chat-glow-blur) var(--chat-glow-spread) rgb(var(--chat-accent) / 0.25),
+    0 8px 32px rgb(0 0 0 / 0.18);
+  color: rgb(var(--chat-text));
+}
+
+.chat-orb-ring-outer {
+  animation: chat-spin-slow 18s linear infinite;
+  transform-origin: 50px 50px;
+}
+.chat-orb-ring-middle {
+  animation: chat-spin-slow-reverse 12s linear infinite;
+  transform-origin: 50px 50px;
+}
+.chat-orb--listening .chat-orb-ring-outer { animation-duration: 6s; }
+.chat-orb--listening .chat-orb-ring-middle { animation-duration: 4s; }
+.chat-orb--thinking .chat-orb-ring-outer { animation-duration: 2.5s; }
+.chat-orb--thinking .chat-orb-ring-middle { animation-duration: 1.8s; }
+.chat-orb--speaking .chat-orb-ring-outer { animation-duration: 5s; }
+.chat-orb--speaking .chat-orb-ring-middle { animation-duration: 3.5s; }
+
+.chat-orb-core {
+  animation: chat-breathe 3.4s ease-in-out infinite;
+  transform-origin: 50px 50px;
+}
+.chat-orb--listening .chat-orb-core,
+.chat-orb--speaking .chat-orb-core {
+  animation: chat-pulse-fast 1.1s ease-in-out infinite;
+}
+.chat-orb--thinking .chat-orb-core {
+  animation: chat-pulse-fast 0.7s ease-in-out infinite;
+}
+
+.chat-bubble-trigger {
+  animation: chat-breathe-shadow 3.6s ease-in-out infinite;
+}
+
+@keyframes chat-spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes chat-spin-slow-reverse { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+@keyframes chat-breathe {
+  0%, 100% { opacity: 0.7; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+@keyframes chat-pulse-fast {
+  0%, 100% { opacity: 0.85; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.18); }
+}
+@keyframes chat-breathe-shadow {
+  0%, 100% { box-shadow: 0 0 var(--chat-glow-blur) var(--chat-glow-spread) rgb(var(--chat-accent) / 0.3), 0 8px 24px rgb(0 0 0 / 0.18); }
+  50% { box-shadow: 0 0 calc(var(--chat-glow-blur) * 1.6) var(--chat-glow-spread) rgb(var(--chat-accent) / 0.45), 0 8px 24px rgb(0 0 0 / 0.18); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-orb-ring-outer, .chat-orb-ring-middle, .chat-orb-core, .chat-bubble-trigger {
+    animation: none !important;
+  }
+}

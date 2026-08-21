@@ -1,0 +1,39 @@
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Credentials log (never commit)
+CREDENTIALS.md
+
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+.vite/
+dev-dist/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+
+# Testing
+coverage/
+
+# Local tool state (not project source)
+.serena/
+.claude/settings.local.json
+.claude/.headroom_wrap_marker.json
+
+# Large design-reference media (not loaded by the app)
+AI_chatbot_glowing_HUD_interface_202608181353-ezgif.com-video-to-gif-converter.gif
+AI_chatbot_glowing_HUD_interface_202608181353.mp4
